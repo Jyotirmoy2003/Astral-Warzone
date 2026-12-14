@@ -53,10 +53,14 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
     {
         pv=GetComponent<PhotonView>();
         cam = Camera.main;
-        pv.RPC("SetGun",RpcTarget.All,selectedGun);
-        
-        if(photonView.IsMine) 
+        //Only the owner announces its gun. Remote copies just show the default locally until the owner tells them
+        //(a remote copy sending SetGun(0) to All used to reset the owner's gun whenever someone joined)
+        if (photonView.IsMine) pv.RPC(nameof(SetGun), RpcTarget.All, selectedGun);
+        else SetGun(selectedGun);
+
+        if(photonView.IsMine)
         {
+            WeaponHUD.Show(allGuns, selectedGun);
             mouseLook = GetComponent<MouseLook>();
             pc = gameObject.GetComponent<PlayerController>();
             playerObj.SetActive(false);
@@ -84,17 +88,37 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
 
     void ChangeGun()
     {
-        if(Input.GetAxisRaw("Mouse ScrollWheel")>0f)
+        //Number keys: 1,2,3... (top row or numpad) select a gun directly
+        for (int i = 0; i < allGuns.Length && i < 9; i++)
         {
-            selectedGun=(selectedGun+1)%allGuns.Length;
-            pv.RPC("SetGun",RpcTarget.All,selectedGun);
+            if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
+            {
+                RequestGun(i);
+                return;
+            }
         }
-        else if(Input.GetAxisRaw("Mouse ScrollWheel")<0f)
-        {
-            selectedGun--;
-            if(selectedGun<0) selectedGun=allGuns.Length-1;
-            pv.RPC("SetGun",RpcTarget.All,selectedGun);
-        }
+
+        //Mouse wheel cycles
+        float scroll = Input.GetAxisRaw("Mouse ScrollWheel");
+        if (scroll > 0f) RequestGun((selectedGun + 1) % allGuns.Length);
+        else if (scroll < 0f) RequestGun((selectedGun - 1 + allGuns.Length) % allGuns.Length);
+    }
+
+    void RequestGun(int index)
+    {
+        if (index == selectedGun) return; //already holding it, don't replay the switch animation
+        pv.RPC(nameof(SetGun), RpcTarget.All, index);
+    }
+
+    //Tell a player who just joined which gun we are holding
+    public override void OnPlayerEnteredRoom(Photon.Realtime.Player newPlayer)
+    {
+        if (photonView.IsMine) photonView.RPC(nameof(SetGun), newPlayer, selectedGun);
+    }
+
+    void OnDestroy()
+    {
+        if (photonView != null && photonView.IsMine) WeaponHUD.Hide();
     }
 
     void SwitchGun()
@@ -108,6 +132,7 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
         allGuns[selectedGun].muzzleFlash.SetActive(false);
         slider=allGuns[selectedGun].bar;
         heatCounter = 0;
+        if (photonView.IsMine) WeaponHUD.Select(selectedGun);
     }
 
     void ShootInput()
@@ -163,15 +188,6 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
        if(shotCounter>0)
         {
             shotCounter -= Time.deltaTime;
-        }
-
-        for (int i=0;i<allGuns.Length;i++)
-        {
-            if(Input.GetKeyDown((i+1).ToString()))
-            {
-                selectedGun=i;
-                pv.RPC("SetGun",RpcTarget.All,selectedGun);
-            }
         }
 
     }

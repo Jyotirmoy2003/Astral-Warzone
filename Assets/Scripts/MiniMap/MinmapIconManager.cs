@@ -11,13 +11,20 @@ public class MinmapIconManager : MonoBehaviour
     [Header("Layers")]
     [SerializeField] LayerMask showMinimapLayer;
     [SerializeField] LayerMask hideMinimapLayer;
+    [Tooltip("Minimum seconds between 'I'm shooting' RPCs (the icon stays visible for iconShowTime anyway)")]
+    [SerializeField] float shootRpcInterval = 0.5f;
+    [SerializeField] float iconShowTime = 1f;
     private PhotonView pv;
+    private float nextShootRpcTime;
 
+    void Awake()
+    {
+        //Cache in Awake: RPCs can arrive before Start() runs on a freshly spawned remote player
+        pv = GetComponent<PhotonView>();
+    }
 
     void Start()
     {
-        pv = GetComponent<PhotonView>();
-
         if (pv.IsMine)
         {
             myIcon.SetActive(true);
@@ -47,29 +54,27 @@ public class MinmapIconManager : MonoBehaviour
     [PunRPC]
     void ShowEnemyIcon(bool show)
     {
-        if (!pv.IsMine && show)
-        {
-            
-            EnemyIcon.SetActive(true);
-            CancelInvoke(nameof(HideEnemyicon));
-            Invoke(nameof(HideEnemyicon), 1f);
-        }
-        else
-        {
-            Invoke(nameof(HideEnemyicon), 1f);
-        }
+        if (!show || pv == null || pv.IsMine || EnemyIcon == null) return;
+
+        //Show the shooter on everyone else's minimap, then hide it again after a short time
+        EnemyIcon.SetActive(true);
+        CancelInvoke(nameof(HideEnemyicon));
+        Invoke(nameof(HideEnemyicon), iconShowTime);
     }
 
     void HideEnemyicon()
     {
-        EnemyIcon.SetActive(false);
+        if (EnemyIcon) EnemyIcon.SetActive(false);
     }
-
-    
 
     void PlayerShooting(bool isShooting)
     {
-        pv.RPC(nameof(ShowEnemyIcon), RpcTarget.All, isShooting);
+        //A_PlayerShooting(false) fires every frame while not shooting. Only send "shooting" and throttle it,
+        //because hiding is handled locally by the timer above
+        if (!isShooting || pv == null || !pv.IsMine || Time.time < nextShootRpcTime) return;
+
+        nextShootRpcTime = Time.time + shootRpcInterval;
+        pv.RPC(nameof(ShowEnemyIcon), RpcTarget.Others, true);
     }
 
 

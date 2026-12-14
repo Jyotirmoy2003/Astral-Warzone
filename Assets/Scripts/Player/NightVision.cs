@@ -11,6 +11,9 @@ public class NightVision : BatterySystem
     [SerializeField] GameObject nightVisionOverlay;
     public bool haveNightVision = false;
 
+    /// <summary>True while the night vision effect is switched on (used by the HUD hint).</summary>
+    public bool IsOn => UpdateDel != null;
+
 
 
 
