@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="320" viewBox="0 0 1000 320">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00e5ff"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="320" rx="16" fill="#0b1020"/>
+  <text x="500" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="2" fill="#ffffff">HOW A MATCH PLAYS OUT</text>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <rect x="30" y="100" width="200" height="110" rx="12" fill="#1c2747" stroke="#00e5ff" stroke-width="2"/>
+    <text x="130" y="140" fill="#ffffff" font-size="19" font-weight="700">1. Lobby</text>
+    <text x="130" y="168" fill="#cfd8ff" font-size="14">Create or join a room.</text>
+    <text x="130" y="188" fill="#cfd8ff" font-size="14">Host picks map, kills, time.</text>
+
+    <rect x="270" y="100" width="200" height="110" rx="12" fill="#1c2747" stroke="#00e5ff" stroke-width="2"/>
+    <text x="370" y="140" fill="#ffffff" font-size="19" font-weight="700">2. Deathmatch</text>
+    <text x="370" y="168" fill="#cfd8ff" font-size="14">Free-for-all, up to 8 players.</text>
+    <text x="370" y="188" fill="#cfd8ff" font-size="14">Respawn after each death.</text>
+
+    <rect x="510" y="100" width="200" height="110" rx="12" fill="#1c2747" stroke="#00e5ff" stroke-width="2"/>
+    <text x="610" y="140" fill="#ffffff" font-size="19" font-weight="700">3. Match ends</text>
+    <text x="610" y="168" fill="#cfd8ff" font-size="14">Kill target reached</text>
+    <text x="610" y="188" fill="#cfd8ff" font-size="14">or timer runs out.</text>
+
+    <rect x="750" y="100" width="200" height="110" rx="12" fill="#1c2747" stroke="#00e5ff" stroke-width="2"/>
+    <text x="850" y="140" fill="#ffffff" font-size="19" font-weight="700">4. Next round</text>
+    <text x="850" y="168" fill="#cfd8ff" font-size="14">Stay on the same map</text>
+    <text x="850" y="188" fill="#cfd8ff" font-size="14">or switch to a random one.</text>
+  </g>
+  <g stroke="#00e5ff" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <line x1="232" y1="155" x2="266" y2="155"/>
+    <line x1="472" y1="155" x2="506" y2="155"/>
+    <line x1="712" y1="155" x2="746" y2="155"/>
+    <path d="M850,212 L850,262 L130,262 L130,214"/>
+  </g>
+  <text x="490" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#8d9bc9">Scoreboard and countdown are shown between rounds</text>
+</svg>
