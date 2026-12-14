@@ -55,7 +55,6 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
         cam = Camera.main;
         pv.RPC("SetGun",RpcTarget.All,selectedGun);
         
-        PlayerSpawner.instance.Init();
         if(photonView.IsMine) 
         {
             mouseLook = GetComponent<MouseLook>();
@@ -205,7 +204,8 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
 
         A_PlayerShooting?.Invoke(true);
         //ray cast and check hit
-        ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        // Always shoot from the screen center (crosshair), not the mouse position
+        ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (Physics.Raycast(ray, out hit, allGuns[selectedGun].range))
         {
             
@@ -219,13 +219,13 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
                     if (hit.point.y > (hit.collider.transform.position.y + 0.2f))
                     {
                         //Head shot
-                        hit.collider.gameObject.GetComponent<PhotonView>().RPC("DealDamage", RpcTarget.All, allGuns[selectedGun].damage * headshotDamageMultiplier, photonView.Owner.NickName, PhotonNetwork.LocalPlayer.ActorNumber, photonView.OwnerActorNr);
+                        hit.collider.gameObject.GetComponent<PhotonView>().RPC(nameof(DealDamage), RpcTarget.All, allGuns[selectedGun].damage * headshotDamageMultiplier, photonView.Owner.NickName, photonView.OwnerActorNr);
                         DamagePopup.Create(hit.point + new Vector3(0f, 0.5f, 0f), (int)allGuns[selectedGun].damage * headshotDamageMultiplier, true);
                     }
                     else
                     {
                         //Normal Shot
-                        hit.collider.gameObject.GetComponent<PhotonView>().RPC("DealDamage", RpcTarget.All, allGuns[selectedGun].damage, photonView.Owner.NickName, PhotonNetwork.LocalPlayer.ActorNumber, photonView.OwnerActorNr);
+                        hit.collider.gameObject.GetComponent<PhotonView>().RPC(nameof(DealDamage), RpcTarget.All, allGuns[selectedGun].damage, photonView.Owner.NickName, photonView.OwnerActorNr);
                         DamagePopup.Create(hit.point + new Vector3(0f, 0.5f, 0f), (int)allGuns[selectedGun].damage, false);
                     }
 
@@ -249,12 +249,12 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
     }
 
     [PunRPC]
-    public void DealDamage(float amount,string damager,int actorgotKilled,int actorKiller)
+    public void DealDamage(float amount, string attackerName, int attackerActor)
     {
-        TakeDamage(amount,damager,actorgotKilled,actorKiller);
+        TakeDamage(amount, attackerName, attackerActor);
     }
 
-    void TakeDamage(float amount,string damager,int actorgotKilled,int actorkiller)
+    void TakeDamage(float amount, string attackerName, int attackerActor)
     {
         if(isImmun) return; //Dont take damage when player just spawned (Immun)
         if(photonView.IsMine)
@@ -264,21 +264,17 @@ public class PlayerMachanics : MonoBehaviourPunCallbacks
             if (curretHealth <= 0)
             {
                 //update Kill count
-                PlayerSpawner.instance.Die(damager,actorgotKilled,actorkiller);
-                MatchManager.instance.UpdatePlayerSend(actorgotKilled, 0, 1,actorkiller,actorgotKilled);
+                int victimActor = photonView.OwnerActorNr;
+                //death for the victim (also posts the kill-feed line), kill for the attacker
+                PlayerSpawner.instance.Die(attackerName, attackerActor);
+                MatchManager.instance.UpdatePlayerSend(attackerActor, 0, 1, victimActor, attackerActor);
             }
             if (gotHitAudio.isPlaying) return;
             gotHitAudio.Play();
 
             //show damage Indicator to local player
-            for(int i=0; i<PlayerSpawner.instance.allPlayersinRoom.Length;i++)
-            {
-                if(PlayerSpawner.instance.allPlayersinRoom[i].photonView.OwnerActorNr==actorkiller)
-                {
-                    //UIController.instance.ShowDamageIndicator(PlayerSpawner.instance.allPlayersinRoom[i].playerTransform.position);
-                    UIController.instance.ShowDamageIndicator(i);
-                }
-            }
+            Transform attacker = PlayerSpawner.instance.GetPlayerTransform(attackerActor);
+            if (attacker != null) UIController.instance.ShowDamageIndicator(attacker);
             
         }
     }

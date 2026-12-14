@@ -90,3 +90,7 @@ Assets/Firebase/Plugins/
 /Assets/google-services.json.meta
 /Assets/StreamingAssets/google-services-desktop.json
 /Assets/StreamingAssets/google-services-desktop.json.meta
+
+# Local Claude Code notes (not for the repo)
+CLAUDE.md
+CODEMAP.md

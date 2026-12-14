@@ -17,7 +17,7 @@ public class DamageIndicator : MonoBehaviour
     public float fadeTime=0.3f,canvasDuration=2f;
     private NoArgumentFun updateFunDel=new util().NullFun;
     public float offset=20f;
-    private int damagingActorIndex=-1;
+    private Transform attacker;
    
 
     // Update is called once per frame
@@ -31,7 +31,7 @@ public class DamageIndicator : MonoBehaviour
             return;
         } 
         
-        DamageLocation=PlayerSpawner.instance.allPlayersinRoom[damagingActorIndex].playerTransform.position;
+        if (attacker) DamageLocation = attacker.position; //if the attacker died/left, keep pointing at the last known spot
         DamageLocation.y = PlayerSpawner.instance.localPlayer.position.y;
        
         //calculate dirction and angle
@@ -41,11 +41,11 @@ public class DamageIndicator : MonoBehaviour
         DamageImagePivot.transform.localEulerAngles=new Vector3(0,0,angle);
     }
 
-    public void Init(int index)
+    public void Init(Transform attacker)
     {
-        
         this.gameObject.SetActive(true);
-        damagingActorIndex=index;
+        this.attacker = attacker;
+        DamageLocation = attacker.position;
         updateFunDel=UpdateWhenActive;
         //localPlayer=PlayerSpawner.instance.PlayerSpawner.instance.localPlayer;
         

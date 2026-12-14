@@ -212,13 +212,13 @@ namespace WingmanInspector {
             if (DragAndDrop.GetGenericData(DragAndDropKey) is not bool initiatedDrag || !initiatedDrag) return;
 
             if (Event.current.type == EventType.DragUpdated && !dragHandlerSet) {
-                DragAndDrop.AddDropHandler(HierarchyDropHandler);
+                DragAndDrop.AddDropHandlerV2(HierarchyDropHandler);
                 dragHandlerSet = true;
                 Event.current.Use();
             }
 
             if (Event.current.type == EventType.DragExited && dragHandlerSet) {
-                DragAndDrop.RemoveDropHandler(HierarchyDropHandler);
+                DragAndDrop.RemoveDropHandlerV2(HierarchyDropHandler);
                 dragHandlerSet = false;
                 Event.current.Use();
             }
@@ -246,7 +246,7 @@ namespace WingmanInspector {
             validCompIds.Clear();
             for (int i = 0; i < comps.Count; i++) {
                 compFromIndex.Add(i, comps[i]);
-                validCompIds.Add(comps[i].GetInstanceID());
+                validCompIds.Add(comps[i].GetStableId());
             }
             
 
@@ -325,7 +325,7 @@ namespace WingmanInspector {
             for (int i = 0; i < comps.Count; i++) {
                 Component comp = comps[i];
                 Rect buttonRect = placementRects[i + 1];
-                int compId = comp.GetInstanceID();
+                int compId = comp.GetStableId();
                 
                 if (buttonRect.Contains(Event.current.mousePosition)) {
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 0) {
@@ -771,11 +771,12 @@ namespace WingmanInspector {
             return patternIdx == patternLength && score >= idealScore;
         }
 
-        private DragAndDropVisualMode HierarchyDropHandler(int dropTargetInstanceID, HierarchyDropFlags dropMode, Transform parentForDraggedObjects, bool perform) {
-            const int hierarchyId = -1314;
-            
-            bool copying = dropMode == HierarchyDropFlags.DropUpon && dropTargetInstanceID != hierarchyId;
-            bool creating = dropTargetInstanceID == hierarchyId || dropMode == HierarchyDropFlags.DropBetween || dropMode == HierarchyDropFlags.None;
+        private DragAndDropVisualMode HierarchyDropHandler(EntityId dropTargetEntityId, HierarchyDropFlags dropMode, Transform parentForDraggedObjects, bool perform) {
+            // Unity 6.5: drop targets are EntityIds. Dropping on empty hierarchy space has no GameObject target.
+            bool overGameObject = EditorUtility.EntityIdToObject(dropTargetEntityId) is GameObject;
+
+            bool copying = dropMode == HierarchyDropFlags.DropUpon && overGameObject;
+            bool creating = !overGameObject || dropMode == HierarchyDropFlags.DropBetween || dropMode == HierarchyDropFlags.None;
 
             DragAndDropVisualMode visualMode = DragAndDropVisualMode.None;
             if (copying) {
@@ -794,7 +795,7 @@ namespace WingmanInspector {
                 return visualMode;
             }
             
-            if (copying && EditorUtility.InstanceIDToObject(dropTargetInstanceID) is GameObject gameObject) {
+            if (copying && EditorUtility.EntityIdToObject(dropTargetEntityId) is GameObject gameObject) {
                 GroupUndoAction("Copy Components", () => gameObject.PasteComponents(comps));
                 EditorApplication.delayCall += () => Selection.activeObject = gameObject;
                 return visualMode;
@@ -850,7 +851,7 @@ namespace WingmanInspector {
             validCompIds.Clear();
             for (int i = 0; i < comps.Count; i++) {
                 compFromIndex.Add(i, comps[i]);
-                validCompIds.Add(comps[i].GetInstanceID());
+                validCompIds.Add(comps[i].GetStableId());
             }
             
             int newCompCount = comps.Count;
@@ -933,7 +934,7 @@ namespace WingmanInspector {
                 
                 int compIndex = i - startIndex - skipedCount;
                 if (compFromIndex.TryGetValue(compIndex, out Component comp)) {
-                    bool showComp = selectedCompIds.Count <= 0 || selectedCompIds.Contains(comp.GetInstanceID());
+                    bool showComp = selectedCompIds.Count <= 0 || selectedCompIds.Contains(comp.GetStableId());
                     editorListVisual[i].style.display = showComp ? DisplayStyle.Flex : DisplayStyle.None;
                 }
             }
@@ -1120,7 +1121,7 @@ namespace WingmanInspector {
         }
 
         private int ComponentIdFromIndex(int index) {
-            return compFromIndex[index].GetInstanceID();
+            return compFromIndex[index].GetStableId();
         }
 
         private Component ComponentFromId(int compId) {

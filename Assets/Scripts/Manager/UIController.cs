@@ -96,24 +96,13 @@ public class UIController : MonoBehaviour
         Instantiate(killLogprefab,killLogParent).GetComponent<KillLog>().Init(text, duration);
     }
 
-    public void ShowDamageIndicator(Vector3 location)
+    public void ShowDamageIndicator(Transform attacker)
     {
         foreach(DamageIndicator item in damageIndicators)
         {
             if(!item.gameObject.activeSelf)
             {
-                //item.Init(location);
-                break;
-            }
-        }
-    }
-     public void ShowDamageIndicator(int index)
-    {
-        foreach(DamageIndicator item in damageIndicators)
-        {
-            if(!item.gameObject.activeSelf)
-            {
-                item.Init(index);
+                item.Init(attacker);
                 break;
             }
         }

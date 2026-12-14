@@ -103,8 +103,8 @@ namespace WingmanInspector {
             EditorApplication.update -= Update;
             EditorApplication.update += Update;
             
-            EditorApplication.hierarchyWindowItemOnGUI -= OnHierarchyGUI;
-            EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI -= OnHierarchyGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnHierarchyGUI;
             
             Selection.selectionChanged -= OnSelectionChanged;
             Selection.selectionChanged += OnSelectionChanged;
@@ -118,7 +118,7 @@ namespace WingmanInspector {
         private static void UnSubscribeToCallbacks() {
             EditorApplication.update -= RefreshInspectorWindows;
             EditorApplication.update -= Update;
-            EditorApplication.hierarchyWindowItemOnGUI -= OnHierarchyGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI -= OnHierarchyGUI;
             Selection.selectionChanged -= OnSelectionChanged;
             EditorApplication.quitting -= OnQuit;
             Settings.OnSettingsChanged -= OnSettingsChanged;
@@ -149,7 +149,7 @@ namespace WingmanInspector {
 
         private static bool InspectorHasContainer(EditorWindow inspector) {
             foreach (WingmanContainer container in containers) {
-                if (container.InspectorWindow.GetInstanceID() == inspector.GetInstanceID()) {
+                if (container.InspectorWindow == inspector) {
                     return true;
                 }
             }
@@ -172,7 +172,7 @@ namespace WingmanInspector {
             }
         }
 
-        private static void OnHierarchyGUI(int instanceID, Rect selectionRect) {
+        private static void OnHierarchyGUI(EntityId entityId, Rect selectionRect) {
             foreach (WingmanContainer container in containers) {
                 container.OnHierarchyGUI();
             }

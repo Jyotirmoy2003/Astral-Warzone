@@ -42,7 +42,7 @@ namespace WingmanInspector {
         }
 
         public void AddDataForContainer(Object obj) {
-            int id = obj.GetInstanceID();
+            int id = obj.GetStableId();
 
             // BinarySerach returns index if found in list, or negative bitwise compliment of index if not found
             int index = indexLookUp.BinarySearch(id);
@@ -62,7 +62,7 @@ namespace WingmanInspector {
         }
         
         private bool GetObjectIndex(Object obj, out int index) {
-            index = indexLookUp.BinarySearch(obj.GetInstanceID());
+            index = indexLookUp.BinarySearch(obj.GetStableId());
             return index >= 0;
         }
         

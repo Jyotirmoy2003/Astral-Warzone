@@ -193,7 +193,7 @@ public class Launcher : MonoBehaviourPunCallbacks
     {
         if(levelToPlay<=0)
         {
-            levelToPlay= allMaps.Capacity - 1;
+            levelToPlay= allMaps.Count - 1;
         }
         else
         {
@@ -205,7 +205,7 @@ public class Launcher : MonoBehaviourPunCallbacks
     }
     public void RightArrow()
     {
-        levelToPlay = (levelToPlay + 1) % allMaps.Capacity;
+        levelToPlay = (levelToPlay + 1) % allMaps.Count;
         roomPreviewImg.sprite = allMapPreview[levelToPlay];
         SetRoomPorties();
     }

@@ -11,7 +11,6 @@ public class PlayerSpawner : MonoBehaviour
     [SerializeField] float respawnTimer=5f;
     private GameObject playerObj;
     public Transform localPlayer;
-    public PlayerDataHolder[] allPlayersinRoom;
     [SerializeField] GameEvent onlocalPlayerCached;
     private bool isinitDone=false;
 
@@ -27,10 +26,15 @@ public class PlayerSpawner : MonoBehaviour
             SpawnPlayer();
         }
     }
-    public void Init()
+    /// <summary>Finds the live player object owned by the given Photon actor (null if dead / not spawned).</summary>
+    public Transform GetPlayerTransform(int actorNumber)
     {
-        Array.Clear(allPlayersinRoom,0,allPlayersinRoom.Length);
-        allPlayersinRoom=FindObjectsOfType<PlayerDataHolder>();
+        foreach (PlayerDataHolder p in FindObjectsByType<PlayerDataHolder>(FindObjectsSortMode.None))
+        {
+            if (p.photonView != null && p.photonView.OwnerActorNr == actorNumber)
+                return p.playerTransform;
+        }
+        return null;
     }
   
     public void SpawnPlayer()
@@ -48,11 +52,11 @@ public class PlayerSpawner : MonoBehaviour
 
     
 
-    public void Die(string damager,int actorgotKilled,int actorKilled)
+    public void Die(string damager, int killerActor)
     {
         UIController.instance.desthMessage.text="You Were Killed By "+damager;
 
-        MatchManager.instance.UpdatePlayerSend(PhotonNetwork.LocalPlayer.ActorNumber, 1, 1,actorgotKilled,actorKilled); //-1 NOT VALID
+        MatchManager.instance.UpdatePlayerSend(PhotonNetwork.LocalPlayer.ActorNumber, 1, 1, PhotonNetwork.LocalPlayer.ActorNumber, killerActor);
 
         if (playerObj!=null) StartCoroutine(DieCo());
         

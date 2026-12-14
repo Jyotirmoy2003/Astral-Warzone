@@ -24,15 +24,15 @@ public class MinmapIconManager : MonoBehaviour
             EnemyIcon.SetActive(false);
             miniMapCamera.SetActive(true);
 
-            myIcon.layer = showMinimapLayer;
-            EnemyIcon.layer = hideMinimapLayer;
+            myIcon.layer = LayerFromMask(showMinimapLayer);
+            EnemyIcon.layer = LayerFromMask(hideMinimapLayer);
 
             PlayerMachanics.A_PlayerShooting += PlayerShooting;
         }
         else
         {
-            myIcon.layer = hideMinimapLayer;
-            EnemyIcon.layer = showMinimapLayer;
+            myIcon.layer = LayerFromMask(hideMinimapLayer);
+            EnemyIcon.layer = LayerFromMask(showMinimapLayer);
             myIcon.SetActive(false);
             EnemyIcon.SetActive(false);
             miniMapCamera.SetActive(false);
@@ -72,4 +72,13 @@ public class MinmapIconManager : MonoBehaviour
         pv.RPC(nameof(ShowEnemyIcon), RpcTarget.All, isShooting);
     }
 
+
+    //GameObject.layer needs a layer index (0-31), not a LayerMask bit value
+    static int LayerFromMask(LayerMask mask)
+    {
+        int bits = mask.value;
+        for (int i = 0; i < 32; i++)
+            if ((bits & (1 << i)) != 0) return i;
+        return 0;
+    }
 }

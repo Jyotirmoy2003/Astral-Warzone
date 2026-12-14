@@ -245,10 +245,10 @@ public class MatchManager : MonoBehaviourPunCallbacks,IOnEventCallback
     //         new SendOptions { Reliability = true }
     //         );
     // }
-    public void UpdatePlayerSend(int actorSending, int statToUpdate, int amountToChange,int actorGotKilled,int actorKilled)
+    public void UpdatePlayerSend(int actorSending, int statToUpdate, int amountToChange, int actorGotKilled, int actorKiller)
     {
        
-        object[] package = new object[] { actorSending, statToUpdate, amountToChange,actorGotKilled,actorGotKilled };
+        object[] package = new object[] { actorSending, statToUpdate, amountToChange, actorGotKilled, actorKiller };
         
 
         PhotonNetwork.RaiseEvent(
